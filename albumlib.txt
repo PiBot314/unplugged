@@ -1,0 +1,4 @@
+3
+/album/a1.txt
+/album/a2.txt
+/album/a4.txt

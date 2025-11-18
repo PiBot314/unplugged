@@ -2,6 +2,7 @@
 
 #define MAX_LENGTH 100
 #define LINE_LENGTH 256
+#define MAX_ID_SIZE 6
 //#define sl_path "/slib.txt"
 #define del "," //delimiter is comma reasonable assumption that no song has delim in it's name
 
@@ -15,55 +16,74 @@ typedef struct AlbumNode{
     char name[MAX_LENGTH];
     int* no_songs;
     Song* song;
+    struct AlbumNode* next;
+    char floc[MAX_LENGTH];
 } A_Node;
 
 typedef struct AlbumLibraryNode{
-    int* no_songs;
-    Song* song;
-    struct SongLibraryNode* next;
-} SL_Node;
+    int* no_albums;
+    A_Node* album_head;
+    struct AlbumLibraryNode* next;
+} AL_Node;
 
-SL_Node* loadSongs(char* f_name){
-    SL_Node* head = (SL_Node*) malloc(sizeof(SL_Node));
-    int no_songs = 0;
-    head->no_songs = &song_count;
+AL_Node* loadAlbum(char* f_name){
+    //creating library
+    AL_Node* head = (AL_Node*) malloc(sizeof(AL_Node));
+    head->no_albums = &album_count;
+    head->album_head = NULL;
+    
+    //reading albumlib which only has number of albums and file locations of albums
     FILE* file = fopen(f_name, "r");
     if (file==NULL){
         printf("File does not exist!?!? how?????");
         return 0;
     }
-    SL_Node* prev = head;
-    char line[LINE_LENGTH];
-    if (fgets(line, LINE_LENGTH, file) != NULL) {
-        line[strcspn(line, "\n")] = 0; //replaces the newline with 0 because only looking at the number \0 not int
-        song_count = atoi(line);
-        if (debug) printf("The file says to expect %d songs.\n", song_count);
-    }
-    while (fgets(line, sizeof(line), file)){
-        line[strcspn(line, "\n")] = '\0'; 
+    
+    char album_locn[LINE_LENGTH];
+        //getting number of albums
+    if (fgets(album_locn, LINE_LENGTH, file) != NULL) {
+        album_locn[strcspn(album_locn, "\n")] = '\0'; 
+        album_count = atoi(album_locn);
+        if (debug) printf("The file says to expect %d albums.\n", album_count);
+    } 
+        //now checking each line for album location
+    while (fgets(album_locn, sizeof(album_locn), file)){
+        album_locn[strcspn(album_locn, "\n")] = '\0'; 
 
-        if (line[0] == '\0') { //\0 means the string ends there, so the line must be empty
+        if (album_locn[0] == '\0') { //\0 means the string ends there, so the line must be empty
             continue;
         }
 
-        Song* new = (Song*) malloc(sizeof(Song));
-        int itemsRead = sscanf(line, "%d , %[^"del"] , %[^"del"] , %d",&new->suid,new->name, new->artist, &new->yop); //%[^,] -> everything till next comma. Note the space to remove extra accidental whitespaces
-        //itemsRead is number of items created.
-        if (debug) {
-            printf("ItemsRead = %d, should be 4\n", itemsRead);
-            printf("SUID: %d | Name : %s | Artist : %s | YOP : %d\n", new->suid,new->name, new->artist, new->yop);
+        //Now going inside album.
+        FILE* album_file = fopen(album_locn, "r"); //in album library each line is just a file location
+        
+        //tom morning do this portion meaning create a head for album, give the head name and 
+        //number of songs which all will have, and then get album data with for/while loop. and 
+        //add album to album library.
+        
+        char album_data[LINE_LENGTH];
+        //getting number of songs in first line
+        if (fgets(album_locn, LINE_LENGTH, file) != NULL) {
+            album_data[strcspn(album_data, "\n")] = '\0'; 
+            album_count = atoi(album_locn);
+            if (debug) printf("The file says to expect %d albums.\n", album_count);
         }
-        //update song library
-        SL_Node* newNode = (SL_Node*) malloc(sizeof(SL_Node));
-        newNode->no_songs = prev->no_songs;
-        newNode->song = new;
-        prev->next = newNode;
-        prev = newNode;
-    }
+        else if (debug) printf("The album is empty in every way for some reason idk");
+        //getting name from second line
+        if (fgets(album_locn, LINE_LENGTH, file) != NULL) {
+            album_locn[strcspn(album_locn, "\n")] = '\0'; 
+            album_count = atoi(album_locn);
+            if (debug) printf("The file says to expect %d albums.\n", album_count);
+        }
+            //now checking each line for album location
+        while (fgets(album_locn, sizeof(album_locn), file)){
+            album_locn[strcspn(album_locn, "\n")] = '\0'; 
 
-    fclose(file);
-    if (debug) printf("Song library '%s' loaded successfully.\n", f_name);
-    return head;
+            if (album_locn[0] == '\0') { //\0 means the string ends there, so the line must be empty
+                continue;
+            }
+        }
+
 }
 
 int displaySL(SL_Node* head){

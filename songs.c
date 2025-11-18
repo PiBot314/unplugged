@@ -26,14 +26,15 @@ typedef struct SongLibraryNode{
 
 SL_Node* loadSongFile(char* f_name){
     SL_Node* head = (SL_Node*) malloc(sizeof(SL_Node));
-    int no_songs = 0;
     head->no_songs = &song_count;
+
     FILE* file = fopen(f_name, "r");
     if (file==NULL){
         printf("File does not exist!?!? how?????");
         return 0;
     }
     SL_Node* prev = head;
+
     char line[LINE_LENGTH];
     if (fgets(line, LINE_LENGTH, file) != NULL) {
         line[strcspn(line, "\n")] = 0; //replaces the newline with 0 because only looking at the number \0 not int
@@ -98,6 +99,21 @@ int writeSongFile(char* f_name, SL_Node* head){
     return 1;
 }
 
+SL_Node* getSong(SL_Node* head, int suid){
+    if (debug) printf("Searching for song %d", suid);
+    int found = 0;
+    SL_Node* curr = head;
+    for (int i=0; i<song_count; i++){
+        curr = curr->next;
+        if (curr->song->suid == suid){
+            if (debug) printf(" | Song found.\n");
+            return curr;
+        }
+
+    }
+    printf(" | Song not found.");
+    return NULL;
+}
 /*int main(){
     SL_Node* SL_head = loadSongFile("songlib.txt");
     displaySL(SL_head);
