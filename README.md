@@ -1,7 +1,7 @@
 # CPro’25 Assignment 2
 The following functionalities are a must for the user as per the requirements -
 
-1. Command to list all the songs in the library
+~~1. Command to list all the songs in the library~~
 2. Command to list all albums in the user’s library
 3. View, Add, Delete songs of a specific album
 4. The album should be saved even after the program exits and should be loaded the next time the same program is run
@@ -28,4 +28,4 @@ No need to create files for every song file considering there's no need to play.
 Albums each have their own file and one album library with each album's location
 Log File will be actual commands not converted into plain language
 No need to log invalid/non-executed cmds
-No duplicates in Playlists(Queues) and Albums(Playlists)
+~~No duplicates in Playlists(Queues) and Albums(Playlists)~~ WRONG

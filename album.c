@@ -1,0 +1,104 @@
+#include "song.h"
+
+#define MAX_LENGTH 100
+#define LINE_LENGTH 256
+//#define sl_path "/slib.txt"
+#define del "," //delimiter is comma reasonable assumption that no song has delim in it's name
+
+int debug = 1;
+int max_length = MAX_LENGTH;
+int album_count = 0;
+
+
+typedef struct AlbumNode{
+    int auid;
+    char name[MAX_LENGTH];
+    int* no_songs;
+    Song* song;
+} A_Node;
+
+typedef struct AlbumLibraryNode{
+    int* no_songs;
+    Song* song;
+    struct SongLibraryNode* next;
+} SL_Node;
+
+SL_Node* loadSongs(char* f_name){
+    SL_Node* head = (SL_Node*) malloc(sizeof(SL_Node));
+    int no_songs = 0;
+    head->no_songs = &song_count;
+    FILE* file = fopen(f_name, "r");
+    if (file==NULL){
+        printf("File does not exist!?!? how?????");
+        return 0;
+    }
+    SL_Node* prev = head;
+    char line[LINE_LENGTH];
+    if (fgets(line, LINE_LENGTH, file) != NULL) {
+        line[strcspn(line, "\n")] = 0; //replaces the newline with 0 because only looking at the number \0 not int
+        song_count = atoi(line);
+        if (debug) printf("The file says to expect %d songs.\n", song_count);
+    }
+    while (fgets(line, sizeof(line), file)){
+        line[strcspn(line, "\n")] = '\0'; 
+
+        if (line[0] == '\0') { //\0 means the string ends there, so the line must be empty
+            continue;
+        }
+
+        Song* new = (Song*) malloc(sizeof(Song));
+        int itemsRead = sscanf(line, "%d , %[^"del"] , %[^"del"] , %d",&new->suid,new->name, new->artist, &new->yop); //%[^,] -> everything till next comma. Note the space to remove extra accidental whitespaces
+        //itemsRead is number of items created.
+        if (debug) {
+            printf("ItemsRead = %d, should be 4\n", itemsRead);
+            printf("SUID: %d | Name : %s | Artist : %s | YOP : %d\n", new->suid,new->name, new->artist, new->yop);
+        }
+        //update song library
+        SL_Node* newNode = (SL_Node*) malloc(sizeof(SL_Node));
+        newNode->no_songs = prev->no_songs;
+        newNode->song = new;
+        prev->next = newNode;
+        prev = newNode;
+    }
+
+    fclose(file);
+    if (debug) printf("Song library '%s' loaded successfully.\n", f_name);
+    return head;
+}
+
+int displaySL(SL_Node* head){
+    //to print with alignment %-n.ms = minimum n chars maximum m chars (formatting sucks btw)
+    printf("%-5s| %-3s| %-25.30s| %-20.20s| %-5s|\n", "S.No", "id", "Name", "Artist", "Year");
+    for (int i=0; i<(5+3+25+20+6); i++){
+        printf("- ");
+    }
+    printf("\n");
+    SL_Node* curr = head->next;
+    for (int i=0; i<song_count; i++){
+        printf("%-5d| %-3d| %-25.30s| %-20.20s| %-5d|\n", i, curr->song->suid, curr->song->name,
+            curr->song->artist, curr->song->yop);
+        curr = curr->next;
+    }
+    return 1;
+}
+
+int writeSongs(char* f_name, SL_Node* head){
+    FILE* file;
+    file = fopen(f_name, "w");
+    fprintf(file, "%d\n", *head->no_songs);
+    SL_Node* curr = head;
+    for (int i=0; i<*head->no_songs; i++){
+        curr = curr->next;
+        if (debug) printf("Writing Song id = %d\n", curr->song->suid);
+        fprintf(file, "%d"del"%s"del"%s"del"%d\n", curr->song->suid, curr->song->name, curr->song->artist, curr->song->yop);
+    }
+    fclose(file);
+    if (debug) printf("File has been written");
+    return 1;
+}
+
+int main(){
+    SL_Node* SL_head = loadSongs("songlib.txt");
+    displaySL(SL_head);
+    writeSongs("songlib_test.txt", SL_head);
+}

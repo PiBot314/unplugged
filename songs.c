@@ -11,7 +11,6 @@ int debug = 1;
 int max_length = MAX_LENGTH;
 int song_count = 0;
 
-
 typedef struct Song{
     int suid;
     char name[MAX_LENGTH];
@@ -25,7 +24,7 @@ typedef struct SongLibraryNode{
     struct SongLibraryNode* next;
 } SL_Node;
 
-SL_Node* loadSongs(char* f_name){
+SL_Node* loadSongFile(char* f_name){
     SL_Node* head = (SL_Node*) malloc(sizeof(SL_Node));
     int no_songs = 0;
     head->no_songs = &song_count;
@@ -84,7 +83,7 @@ int displaySL(SL_Node* head){
     return 1;
 }
 
-int writeSongs(char* f_name, SL_Node* head){
+int writeSongFile(char* f_name, SL_Node* head){
     FILE* file;
     file = fopen(f_name, "w");
     fprintf(file, "%d\n", *head->no_songs);
@@ -99,8 +98,9 @@ int writeSongs(char* f_name, SL_Node* head){
     return 1;
 }
 
-int main(){
-    SL_Node* SL_head = loadSongs("songlib.txt");
+/*int main(){
+    SL_Node* SL_head = loadSongFile("songlib.txt");
     displaySL(SL_head);
-    writeSongs("songlib_test.txt", SL_head);
+    writeSongFile("songlib_test.txt", SL_head);
 }
+*/
