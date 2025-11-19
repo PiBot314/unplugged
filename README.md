@@ -1,10 +1,20 @@
+Instructions for TA.
+1. To add a song, in song library, increment the song counter by 1, and THEN add a song.
+and the opposite to remove a song. The song library is static from perspective of consumer/user
+2. If you add/remove an album, you MUST alter the ids.txt file to match and you CANNOT repeat auids.
+3. In short just follow the conventions written in formats.txt if making any changes to files directly. As a user instructions will be provided on how to do the main functions.
+(if you change 1 file without changing the interdependencies it sort of breaks, but that's all backend. Never going to reach a user.)
+
 # CPro’25 Assignment 2
+Create, Manage and Save Albums,
+Play Music Playlist
+
 The following functionalities are a must for the user as per the requirements -
 
 ~~1. Command to list all the songs in the library~~
-2. Command to list all albums in the user’s library
+~~2. Command to list all albums in the user’s library~~
 3. View, Add, Delete songs of a specific album
-4. The album should be saved even after the program exits and should be loaded the next time the same program is run
+~~4. The album should be saved even after the program exits and should be loaded the next time the same program is run~~
 5. Add an album to current playlist
 6. Play next, previous, remove, add song from playlist
 7. Make sure the playlist is in loop. The songs should cycle back in the same order
@@ -28,4 +38,5 @@ No need to create files for every song file considering there's no need to play.
 Albums each have their own file and one album library with each album's location
 Log File will be actual commands not converted into plain language
 No need to log invalid/non-executed cmds
-~~No duplicates in Playlists(Queues) and Albums(Playlists)~~ WRONG
+~~No duplicates in Playlists(Queues) and Albums(Playlists)~~ WRONG :(
+If a song occurs more than once

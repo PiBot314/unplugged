@@ -228,7 +228,7 @@ AL_Node *loadAlbumLibrary(char *f_name, SL_Node* head){
 
 int createAlbum(int no_songs, char* name, AL_Node* head, SL_Node* SL_head)
 {
-    if (no_songs <= 0 || name == NULL || head == NULL)
+    if (no_songs < 0 || name == NULL || head == NULL)
     {
         printf("Cannot create album due to invalid input.");
         return 0;
@@ -237,9 +237,6 @@ int createAlbum(int no_songs, char* name, AL_Node* head, SL_Node* SL_head)
     sharedInt* auid = (sharedInt*) malloc(sizeof(sharedInt));
     sharedInt* s_count = (sharedInt*) malloc(sizeof(sharedInt)); // this is song count for album
     A_Node *a_head = (A_Node *)malloc(sizeof(A_Node));
-
-    // NOTE: Removed all malloc failure checks as requested.
-    // If any malloc above fails, the program will crash here.
 
     max_curr_auid++;
     album_count++;
@@ -252,6 +249,7 @@ int createAlbum(int no_songs, char* name, AL_Node* head, SL_Node* SL_head)
     a_head->no_songs = s_count;
     a_head->song = NULL;
     a_head->next = NULL;
+    
     char filepath[MIN_PATH_LENGTH];
     snprintf(filepath, MIN_PATH_LENGTH, "album/a%d.txt", auid->val);
     strcpy(a_head->floc,filepath); 
@@ -419,11 +417,13 @@ int writeAL(AL_Node* head){
 int main()
 {
     getMaxAUID(ID_LOCN);
+    printf("-> %d\n", max_curr_auid);
     SL_Node* SL_head = loadSongFile(SLIB_LOCN);
     AL_Node* AL_head = loadAlbumLibrary(ALIB_LOCN, SL_head);
     displayAL(AL_head);
     printf("HIIIII ===================== MAKING ALBUM\n");
-    createAlbum(5,"creation lite (also repitition)", AL_head, SL_head);
+    createAlbum(4,"guess why I skipped 6", AL_head, SL_head);
+    printf("New max curr id = %d\n", max_curr_auid);
     printf("HIIIII ===================== MADE ALBUM\n");
     displayAL(AL_head);
     printf("HIIIII ^ SHOULD BE SAME BUT WITH 1 MORE!\n");
@@ -437,6 +437,7 @@ int main()
         display_album(curr->album_head);
         curr = curr->next;
     }
+    printf("\n\n Hi. All displaying BS done. I'm writing the Library now.\n");
     writeAL(AL_head);
     if (debug) printf("Ending file because everything obviously went right the first time :)");
     //for(int i=0; i<50; i++) printf("-");
