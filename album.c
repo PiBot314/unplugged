@@ -1,8 +1,12 @@
 #include "song.h"
 #define ALIB_LOCN "data/albumlib.txt"
 #define SLIB_LOCN "data/songlib.txt"
+#define ID_LOCN "data/ids.txt"
+#define MIN_PATH_LENGTH 16 // album/a999.txt\0 
+#define MAX_ID_DIGITS 3
 //int max_length = MAX_LENGTH;
 int album_count = 0;
+int max_curr_auid = 5;
 
 typedef struct sharedInt{
     int val;
@@ -27,8 +31,19 @@ typedef struct AlbumLibraryNode
     struct AlbumLibraryNode *next;
 } AL_Node;
 
-A_Node *loadAlbumFile(char *f_name, SL_Node *head){
+int getMaxAUID(char* fname){
+    FILE* file = fopen(fname, "r");
+    char max_id[MAX_ID_DIGITS+2];
+    if (fgets(max_id, LINE_LENGTH, file)==NULL){
+        printf("only the great machine god knows what happened here. this should never happen\n");
+        return 0;
+    };
+    max_id[strcspn(max_id, "\n")] = '\0';
+    max_curr_auid = (int) strtol(max_id, NULL, 10);
+    return 1;
+}
 
+A_Node *loadAlbumFile(char *f_name, SL_Node *head){
     FILE *album_file = fopen(f_name, "r"); // in album library each line is just a file location
     if (album_file == NULL) {
         printf("Error: Could not open album file %s\n", f_name);
@@ -211,6 +226,103 @@ AL_Node *loadAlbumLibrary(char *f_name, SL_Node* head){
     return al_head;
 }
 
+int createAlbum(int no_songs, char* name, AL_Node* head, SL_Node* SL_head)
+{
+    if (no_songs <= 0 || name == NULL || head == NULL)
+    {
+        printf("Cannot create album due to invalid input.");
+        return 0;
+    }
+
+    sharedInt* auid = (sharedInt*) malloc(sizeof(sharedInt));
+    sharedInt* s_count = (sharedInt*) malloc(sizeof(sharedInt)); // this is song count for album
+    A_Node *a_head = (A_Node *)malloc(sizeof(A_Node));
+
+    // NOTE: Removed all malloc failure checks as requested.
+    // If any malloc above fails, the program will crash here.
+
+    max_curr_auid++;
+    album_count++;
+
+    auid->val = max_curr_auid;
+    s_count->val = no_songs;
+
+    a_head->auid = auid;
+    strcpy(a_head->name, name);
+    a_head->no_songs = s_count;
+    a_head->song = NULL;
+    a_head->next = NULL;
+    char filepath[MIN_PATH_LENGTH];
+    snprintf(filepath, MIN_PATH_LENGTH, "album/a%d.txt", auid->val);
+    strcpy(a_head->floc,filepath); 
+
+    A_Node *prev = a_head;
+    int song_id;
+
+    printf("Enter %d song IDs for the album '%s':\n", no_songs, name);
+
+    for (int i = 0; i < no_songs; i++)
+    {
+        printf("Song %d ID: ", i + 1);
+        if (scanf("%d", &song_id) != 1)
+        {
+            printf("Invalid input. Album creation failed.");
+            
+            A_Node *curr = a_head;
+            A_Node *temp;
+            while (curr != NULL)
+            {
+                temp = curr;
+                curr = curr->next;
+                free(temp);
+            }
+            free(auid);
+            free(s_count);
+            album_count--;
+            max_curr_auid--;
+            return 0;
+        }
+        
+        SL_Node *song_search_node = getSong(SL_head, song_id); 
+        if (song_search_node == NULL)
+        {
+            printf("Song SUID %d does not exist. Please enter a valid ID.\n", song_id);
+            i--; // +1 -1 keeps us at same location.
+            continue;
+        }
+        Song *s = song_search_node->song;
+
+        A_Node *new = (A_Node *)malloc(sizeof(A_Node));
+        // NOTE: Removed malloc check for 'new' as requested.
+        
+        new->auid = a_head->auid;
+        strcpy(new->floc, a_head->floc);
+        new->no_songs = a_head->no_songs;
+        new->song = s;
+        new->next = NULL;
+        prev->next = new;
+        prev = new;
+    }
+
+    AL_Node *new_library_node = (AL_Node*) malloc(sizeof(AL_Node));
+    // NOTE: Removed malloc check for new_library_node as requested.
+
+    new_library_node->album_head = a_head;
+    new_library_node->no_albums = head->no_albums;
+    new_library_node->next = NULL;
+
+    AL_Node *curr_library = head;
+    while (curr_library->next != NULL)
+    {
+        curr_library = curr_library->next;
+    }
+    curr_library->next = new_library_node;
+
+    if (debug) printf("Album File TBD has been loaded and saved into a LinkedList\n");
+    printf("Album %s has been created and saved into a LinkedList\n", name);
+    return 1;
+}
+
 int displayAL(AL_Node *head){
     // to print with alignment %-n.ms = minimum n chars maximum m chars (formatting sucks btw)
     printf("%-5s| %-3s| %-25.30s|\n", "S.No", "id", "Name");
@@ -243,7 +355,7 @@ int display_album(A_Node *head){
     printf("\n");
     if (head->next == NULL)
     {
-        printf("The Album is empty!");
+        printf("The Album is empty!\n");
         return 0;
     }
     A_Node *curr = head;
@@ -291,28 +403,31 @@ int writeAL(AL_Node* head){
     AL_Node* curr = head->next;
     if (curr == NULL) {printf("There are no albums. \n"); fclose(file); return 1;}
     for (int i=0; i<*head->no_albums; i++){
+        if (curr == NULL) {
+            printf("There were less albums than expected."); 
+            break;
+        }
         writeAlbum(curr->album_head);
         if (debug) printf("Writing %s into library",curr->album_head->floc);
         fprintf(file, "%s\n", curr->album_head->floc);
         curr = curr->next;
-        if (curr == NULL) {
-            printf("There were less songs than expected."); 
-            break;
-        }
     }
     fclose(file);
     return 1;
 }
 
-int createAlbum(int no_songs, ){
-
-}
-
 int main()
 {
+    getMaxAUID(ID_LOCN);
     SL_Node* SL_head = loadSongFile(SLIB_LOCN);
     AL_Node* AL_head = loadAlbumLibrary(ALIB_LOCN, SL_head);
     displayAL(AL_head);
+    printf("HIIIII ===================== MAKING ALBUM\n");
+    createAlbum(5,"creation lite (also repitition)", AL_head, SL_head);
+    printf("HIIIII ===================== MADE ALBUM\n");
+    displayAL(AL_head);
+    printf("HIIIII ^ SHOULD BE SAME BUT WITH 1 MORE!\n");
+
     AL_Node* curr = AL_head->next;
     for (int i=0; i<album_count; i++){
         if (curr == NULL){
@@ -322,6 +437,7 @@ int main()
         display_album(curr->album_head);
         curr = curr->next;
     }
+    writeAL(AL_head);
     if (debug) printf("Ending file because everything obviously went right the first time :)");
     //for(int i=0; i<50; i++) printf("-");
     //displaySL(SL_head);
