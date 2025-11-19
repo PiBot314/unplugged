@@ -30,5 +30,6 @@ typedef struct SongLibraryNode{
 SL_Node* loadSongFile(char* f_name);
 int displaySL(SL_Node* head);
 int writeSongFile(char* f_name, SL_Node* head);
+SL_Node* getSong(SL_Node* head, int suid);
 
 #endif
