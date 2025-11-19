@@ -217,16 +217,17 @@ int writeAlbum(A_Node *head)
     fprintf(file, "%s\n", head->name);
     fprintf(file, "%d\n", head->no_songs->val);
     A_Node* curr = head;
+    if (debug) printf("In Album %s\n", head->name);
     for (int i = 0; i < head->no_songs->val; i++)
     {
         curr = curr->next;
         if (debug)
             printf("Writing Song id = %d\n", curr->song->suid);
-        fprintf(file, "%d" del "%s" del "%s" del "%d\n", curr->song->suid, curr->song->name, curr->song->artist, curr->song->yop);
+        fprintf(file, "%d\n", (curr->song->suid));
     }
     fclose(file);
     if (debug)
-        printf("File has been written");
+        printf("Album %s file has been written\n", head->name);
     return 1;
 }
 
@@ -238,5 +239,6 @@ int main()
     // writeSongFile("songlib_test.txt", SL_head);
     A_Node *a1_head = loadAlbumFile("album/a1.txt", SL_head);
     display_album(a1_head);
+    writeAlbum(a1_head);
     // writeSongs("songlib_test.txt", SL_head);
 }
