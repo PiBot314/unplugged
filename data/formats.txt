@@ -1,0 +1,20 @@
+IDs
+Current Max AUID
+
+SONG library
+Total Song Count
+SUID, Name, Artist, YOP
+
+ALBUM library
+Total Album Count
+File Location of a1
+FLocn a2
+...
+
+ALBUM
+ID
+SONG_NAME
+NO_SONGS
+S1
+S2
+...

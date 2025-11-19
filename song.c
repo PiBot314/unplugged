@@ -3,13 +3,13 @@
 #include <string.h>
 
 #define MAX_LENGTH 100
-#define LINE_LENGTH 256
+#define LINE_LENGTH 255
 //#define sl_path "/slib.txt"
 #define del "," //delimiter is comma reasonable assumption that no song has delim in it's name
 
-int debug = 1;
-int max_length = MAX_LENGTH;
+int debug = 0;
 int song_count = 0;
+int max_suid = -1;
 
 typedef struct Song{
     int suid;
@@ -62,7 +62,7 @@ SL_Node* loadSongFile(char* f_name){
         prev->next = newNode;
         prev = newNode;
     }
-
+    prev->next = NULL;
     fclose(file);
     if (debug) printf("Song library '%s' loaded successfully.\n", f_name);
     return head;
