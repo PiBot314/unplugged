@@ -500,7 +500,7 @@ int display_album(A_Node *head){
     for (int i=0; i<LINE_LENGTH/4; i++) printf("=");
     printf("\n");
     // to print with alignment %-n.ms = minimum n chars maximum m chars (formatting sucks btw)
-    printf("%-5s| %-3s| %-25.30s| %-20.20s| %-5s|\n", "S.No", "id", "Name", "Artist", "Year");
+    printf("%-5s| %-3d| %-25.30s| %-20.20s| %-5s|\n", "S.No", "id", "Name", "Artist", "Year");
     for (int i = 0; i < (5 + 3 + 25 + 20 + 6); i++)
     {
         printf("- ");
