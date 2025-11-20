@@ -4,6 +4,9 @@
 #define ID_LOCN "data/ids.txt"
 #define MIN_PATH_LENGTH 16 // album/a999.txt\0 
 #define MAX_ID_DIGITS 3
+
+extern int debug;
+
 //int max_length = MAX_LENGTH;
 int album_count = 0;
 int max_curr_auid = 5;
@@ -184,7 +187,7 @@ A_Node *loadAlbumFile(char *f_name, SL_Node *head){
     }
     prev->next = NULL;
     fclose(album_file);
-    printf("Album File %s has been loaded and saved into a LinkedList\n", f_name);
+    if (debug) printf("Album File %s has been loaded and saved into a LinkedList\n", f_name);
     return a_head;
 }
 
@@ -667,19 +670,19 @@ int testAlbumFunctions(AL_Node* AL_head, SL_Node* SL_head) {
 }
 
 
-int main()
-{
-    getMaxAUID(ID_LOCN);
-    printf("-> %d\n", max_curr_auid);
-    SL_Node* SL_head = loadSongFile(SLIB_LOCN);
-    AL_Node* AL_head = loadAlbumLibrary(ALIB_LOCN, SL_head);
+// int main()
+// {
+//     getMaxAUID(ID_LOCN);
+//     printf("-> %d\n", max_curr_auid);
+//     SL_Node* SL_head = loadSongFile(SLIB_LOCN);
+//     AL_Node* AL_head = loadAlbumLibrary(ALIB_LOCN, SL_head);
     
-    testAlbumFunctions(AL_head, SL_head);
+//     testAlbumFunctions(AL_head, SL_head);
     
-    // IMPORTANT: Cleanup of all memory allocated during execution
-    // freeAlbumLibrary(AL_head);
-    // freeSongLibrary(SL_head); // Assuming freeSongLibrary is defined elsewhere
+//     // IMPORTANT: Cleanup of all memory allocated during execution
+//     // freeAlbumLibrary(AL_head);
+//     // freeSongLibrary(SL_head); // Assuming freeSongLibrary is defined elsewhere
     
-    if (debug) printf("Ending file because everything obviously went right the first time :)");
-    return 0;
-}
+//     if (debug) printf("Ending file because everything obviously went right the first time :)");
+//     return 0;
+// }

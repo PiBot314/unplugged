@@ -1,25 +1,19 @@
-#include <stdio.h>
-#define LOG_LOCN "log.txt"
-int log_debug = 1;
-
-int log(char* cmd){
-    printf("Logging: %s | in the file.", cmd);
-    FILE* file = fopen(LOG_LOCN, "a");
-    fprintf(file, "%d", cmd);
-    fclose(file);
-    return 1;
-}
-
-int view_log(){
-    FILE* file = fopen(LOG_LOCN, "r");
-    int c;
-    
-    while ((c = fgetc(file)) != EOF) {
-        putchar(c);
-    }
-    
-    fclose(file);
-    return 1;
-}
-
-//just praying it'll work lol. 
+Interface started
+Command 3 entered
+Command 4 entered
+Command 5 entered
+Command 5 entered
+Command 5 entered
+Command 5 entered
+Command 1 entered
+Command 6 entered
+Command 5 entered
+Command 6 entered
+Command 5 entered
+Command 5 entered
+Command 6 entered
+Command 6 entered
+Command 5 entered
+Command 1 entered
+Command 15 entered
+Interface stopped

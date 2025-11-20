@@ -3,7 +3,7 @@ Current Max AUID
 
 SONG library
 Total Song Count
-SUID, Name, Artist, YOP
+SUID|Name|Artist|Year
 
 ALBUM library
 Total Album Count

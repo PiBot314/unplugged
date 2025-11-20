@@ -5,11 +5,10 @@
 #define MAX_LENGTH 100
 #define LINE_LENGTH 255
 //#define sl_path "/slib.txt"
-#define del "," //delimiter is comma reasonable assumption that no song has delim in it's name
+#define del "|" //delimiter is comma reasonable assumption that no song has delim in it's name
 
-int debug = 0;
+extern int debug;
 int song_count = 0;
-int max_suid = -1;
 
 typedef struct Song{
     int suid;
@@ -50,13 +49,18 @@ SL_Node* loadSongFile(char* f_name){
         }
 
         Song* new = (Song*) malloc(sizeof(Song));
-        int itemsRead = sscanf(line, "%d , %[^"del"] , %[^"del"] , %d",&new->suid,new->name, new->artist, &new->yop); //%[^,] -> everything till next comma. Note the space to remove extra accidental whitespaces
+        int itemsRead = sscanf(line, "%d|%[^"del"]|%[^"del"]|%d", &new->suid, new->name, new->artist, &new->yop); //%[^del] -> everything till next comma. Note the space to remove extra accidental whitespaces
         //itemsRead is number of items created.
         if (debug) {
             printf("ItemsRead = %d, should be 4\n", itemsRead);
             printf("SUID: %d | Name : %s | Artist : %s | YOP : %d\n", new->suid,new->name, new->artist, new->yop);
         }
-        if (itemsRead != 4) {printf("The song file isn't proper. skipping song"); free(new); song_count -= 1; continue}
+        if (itemsRead != 4) {
+            printf("The song file isn't proper. skipping song\n");
+            free(new); 
+            song_count -= 1; 
+            continue;
+        }
         //update song library
         SL_Node* newNode = (SL_Node*) malloc(sizeof(SL_Node));
         newNode->no_songs = prev->no_songs;
@@ -115,6 +119,22 @@ SL_Node* getSong(SL_Node* head, int suid){
     }
     printf(" | Song not found.");
     return NULL;
+}
+
+void freeSongLibrary(SL_Node* head) {
+    SL_Node* curr = head;
+    SL_Node* temp;
+
+    while (curr != NULL) {
+        temp = curr;
+        
+        if (temp->song != NULL) {
+            free(temp->song);
+        }
+        
+        curr = curr->next;
+        free(temp);
+    }
 }
 
 /*int main(){
