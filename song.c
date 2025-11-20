@@ -31,7 +31,8 @@ SL_Node* loadSongFile(char* f_name){
     FILE* file = fopen(f_name, "r");
     if (file==NULL){
         printf("File does not exist!?!? how?????");
-        return 0;
+        free(head);
+        return NULL;
     }
     SL_Node* prev = head;
 
@@ -55,6 +56,7 @@ SL_Node* loadSongFile(char* f_name){
             printf("ItemsRead = %d, should be 4\n", itemsRead);
             printf("SUID: %d | Name : %s | Artist : %s | YOP : %d\n", new->suid,new->name, new->artist, new->yop);
         }
+        if (itemsRead != 4) {printf("The song file isn't proper. skipping song"); free(new); song_count -= 1; continue}
         //update song library
         SL_Node* newNode = (SL_Node*) malloc(sizeof(SL_Node));
         newNode->no_songs = prev->no_songs;
