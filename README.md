@@ -13,7 +13,7 @@ The following functionalities are a must for the user as per the requirements -
 
 ~~1. Command to list all the songs in the library~~
 ~~2. Command to list all albums in the user’s library~~
-3. View, Add, Delete songs of a specific album
+~~3. View, Add, Delete songs of a specific album~~
 ~~4. The album should be saved even after the program exits and should be loaded the next time the same program is run~~
 5. Add an album to current playlist
 6. Play next, previous, remove, add song from playlist

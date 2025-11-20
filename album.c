@@ -49,7 +49,6 @@ int getMaxAUID(char* fname){
     return 1;
 }
 
-// NEW FUNCTION TO WRITE MAX AUID
 int writeMaxAUID(char* fname){
     FILE* file = fopen(ID_LOCN, "w");
     if (file == NULL) {
@@ -247,6 +246,43 @@ AL_Node *loadAlbumLibrary(char *f_name, SL_Node* head){
     return al_head;
 }
 
+// Memory Cleanup function for the entire library
+void freeAlbumLibrary(AL_Node* head) {
+    if (head == NULL) return;
+
+    AL_Node* curr_lib = head;
+    AL_Node* temp_lib;
+
+    while (curr_lib != NULL) {
+        temp_lib = curr_lib;
+        
+        // Free the internal album structure if it exists and isn't the dummy head
+        if (curr_lib->album_head != NULL) {
+            
+            // DeleteAlbum cleanup logic for A_Node chain
+            A_Node *a_head = curr_lib->album_head;
+            A_Node *song_curr = a_head;
+            A_Node *song_temp;
+            
+            while (song_curr != NULL) {
+                song_temp = song_curr;
+                song_curr = song_curr->next;
+                free(song_temp); 
+            }
+            
+            // Only free shared metadata if this node is the original album head
+            // Since we are traversing AL_Node list, the shared data should be freeable
+            // when we free the first AL_Node that points to it, but that is complex.
+            // Since we are destroying ALL data at program end, we must find the metadata pointers:
+            if (a_head->auid) free(a_head->auid);
+            if (a_head->no_songs) free(a_head->no_songs);
+        }
+        
+        curr_lib = curr_lib->next;
+        free(temp_lib); // Free the AL_Node itself
+    }
+}
+
 AL_Node* getAlbumNode(AL_Node* head, int auid) {
     AL_Node* curr = head->next;
     while (curr != NULL) {
@@ -358,11 +394,9 @@ int deleteAlbum(int auid, AL_Node* head)
     
     while (curr != NULL) {
         if (curr->album_head->auid->val == auid) {
-            
-            // 1. Relink the Library list
             prev->next = curr->next;
 
-            // 2. Free Album linked list (A_Nodes)
+            // free a_nodes
             A_Node *a_head = curr->album_head;
             A_Node *song_curr = a_head;
             A_Node *song_temp;
@@ -370,17 +404,19 @@ int deleteAlbum(int auid, AL_Node* head)
             while (song_curr != NULL) {
                 song_temp = song_curr;
                 song_curr = song_curr->next;
-                free(song_temp); // Free A_Node (Header and Song Nodes)
+                free(song_temp); // frees every node including head.
             }
             
-            // 3. Free shared metadata
+            if (remove(a_head->floc) == 0) {
+                printf("Successfully deleted album file: %s\n", a_head->floc);
+            } else {
+                printf("Did not delete album file: %s\n", a_head->floc);
+            }
+
             free(a_head->auid);
             free(a_head->no_songs);
-
-            // 4. Free the AL_Node itself
             free(curr);
             
-            // 5. Update global count
             album_count--;
 
             printf("Album ID %d deleted successfully.\n", auid);
@@ -412,12 +448,11 @@ int addSongToAlbum(int auid, int suid, AL_Node* lib_head, SL_Node* s_head)
     A_Node *a_head = album_lib_node->album_head;
     A_Node *prev = a_head;
     
-    // 1. Find the last song node (or the head if empty)
+    // last song node/head
     while (prev->next != NULL) {
         prev = prev->next;
     }
     
-    // 2. Create and link new A_Node
     A_Node *new = (A_Node *)malloc(sizeof(A_Node));
 
     new->auid = a_head->auid;
@@ -428,7 +463,6 @@ int addSongToAlbum(int auid, int suid, AL_Node* lib_head, SL_Node* s_head)
     
     prev->next = new;
 
-    // 3. Update shared song count
     a_head->no_songs->val++;
     
     printf("Song ID %d added to Album %s (ID %d).\n", suid, a_head->name, auid);
@@ -447,28 +481,22 @@ int deleteSongFromAlbum(int auid, int song_index, AL_Node* lib_head)
     A_Node *prev = a_head;
     A_Node *curr = a_head->next;
     
-    // Index check: 0-based indexing for songs starts from a_head->next
     if (song_index < 0 || song_index >= a_head->no_songs->val) {
         printf("Invalid song index %d for Album %s (contains %d songs).\n", 
                song_index, a_head->name, a_head->no_songs->val);
         return 0;
     }
 
-    // 1. Traverse to the node BEFORE the target index
     for (int i = 0; i < song_index; i++) {
-        if (curr == NULL) break; // Should not happen due to the count check
+        if (curr == NULL) break; // Should not happen unless some bad data/file manual changes
         prev = curr;
         curr = curr->next;
     }
 
-    // 2. Perform deletion
-    A_Node *node_to_delete = curr; // This is the node at the target index
-    prev->next = node_to_delete->next; // Relink: prev -> node_to_delete->next
-    
-    // 3. Free the node memory
-    free(node_to_delete);
-    
-    // 4. Update shared song count
+    A_Node *node = curr; 
+    prev->next = node->next; 
+    free(node);
+
     a_head->no_songs->val--;
     
     printf("Song at index %d removed from Album %s.\n", song_index, a_head->name);
@@ -500,7 +528,7 @@ int display_album(A_Node *head){
     for (int i=0; i<LINE_LENGTH/4; i++) printf("=");
     printf("\n");
     // to print with alignment %-n.ms = minimum n chars maximum m chars (formatting sucks btw)
-    printf("%-5s| %-3d| %-25.30s| %-20.20s| %-5s|\n", "S.No", "id", "Name", "Artist", "Year");
+    printf("%-5s| %-3s| %-25.30s| %-20.20s| %-5s|\n", "S.No", "id", "Name", "Artist", "Year");
     for (int i = 0; i < (5 + 3 + 25 + 20 + 6); i++)
     {
         printf("- ");
@@ -560,59 +588,82 @@ int writeAL(AL_Node* head){
         if (debug) printf("Writing %s into library",curr->album_head->floc);
         fprintf(file, "%s\n", curr->album_head->floc);
         curr = curr->next;
-        // The previously requested redundant check is removed here, as it was the source of the error.
-        // The loop is now designed to run exactly *album_count* times, ensuring a clean exit.
     }
     fclose(file);
     return 1;
 }
 
-void testAlbumFunctions(AL_Node* AL_head, SL_Node* SL_head) {
+int testAlbumFunctions(AL_Node* AL_head, SL_Node* SL_head) {
     int test_auid;
-
+    
     printf("\n--- STEP 1: INITIAL STATE & AUID LOAD ---\n");
     printf("Max AUID loaded: %d\n", max_curr_auid);
     displayAL(AL_head);
     
+    printf("\n--- STEP 1.5: DELETE EXISTING ALBUM (ID 5) ---\n");
+    if (!deleteAlbum(5, AL_head)) {
+        printf("TEST FAILURE: Could not delete Album ID 5. ABORT.\n");
+        return 0;
+    }
+    
     printf("\n--- STEP 2: CREATE NEW ALBUM ---\n");
-    // Create album "Test Album X" with 3 songs (ids 1, 2, 3)
-    int initial_auid = max_curr_auid + 1;
     if (createAlbum(3, "Test Album X", AL_head, SL_head)) {
-        test_auid = initial_auid;
+        test_auid = max_curr_auid;
         printf("New max curr id = %d (Expected: %d)\n", max_curr_auid, test_auid);
     } else {
-        printf("TEST ABORTED: Failed to create initial album.\n");
-        return;
+        printf("TEST FAILURE: test album not made\n");
+        return 0;
     }
     
     printf("\n--- STEP 3: READ/DISPLAY NEW ALBUM ---\n");
     displayAL(AL_head);
-    A_Node* test_album = getAlbumNode(AL_head, test_auid)->album_head;
+    AL_Node* lib_node = getAlbumNode(AL_head, test_auid);
+    if (lib_node == NULL) {
+        printf("TEST FAILURE: album ID %d not found\n", test_auid);
+        return 0;
+    }
+    A_Node* test_album = lib_node->album_head;
     display_album(test_album);
     
     printf("\n--- STEP 4: UPDATE (ADD SONG) ---\n");
-    // Add song with SUID 7 to the new album
-    addSongToAlbum(test_auid, 7, AL_head, SL_head);
+    if (!addSongToAlbum(test_auid, 7, AL_head, SL_head)) {
+        printf("TEST FAILURE: Could not add song 7 to Album %d.\n", test_auid);
+        return 0;
+    }
     
     printf("\n--- STEP 5: READ/DISPLAY AFTER ADDITION ---\n");
     display_album(test_album);
     
     printf("\n--- STEP 6: UPDATE (DELETE SONG) ---\n");
-    // Delete the song at index 0 (the first song)
-    deleteSongFromAlbum(test_auid, 0, AL_head); 
+    if (!deleteSongFromAlbum(test_auid, 0, AL_head)) { 
+        printf("TEST FAILURE: could not delete song at index 0 from Album %d.\n", test_auid);
+        return 0;
+    }
     
     printf("\n--- STEP 7: READ/DISPLAY AFTER DELETION ---\n");
     display_album(test_album);
     
     printf("\n--- STEP 8: DELETE ALBUM ---\n");
-    deleteAlbum(test_auid, AL_head);
+    if (!deleteAlbum(test_auid, AL_head)) {
+        printf("TEST FAILURE: could not delete Album ID %d\n", test_auid);
+        return 0;
+    }
     
     printf("\n--- STEP 9: FINAL LIBRARY STATE ---\n");
     displayAL(AL_head);
     
     printf("\n--- STEP 10: PERSISTENCE (WRITE ALL DATA) ---\n");
-    writeAL(AL_head);
-    writeMaxAUID(ID_LOCN);
+    if (!writeAL(AL_head)) {
+        printf("TEST FAILURE: writing album library and albums fail\n");
+        return 0;
+    }
+    if (!writeMaxAUID(ID_LOCN)) {
+        printf("TEST FAILURE: writing maxAUID fail\n");
+        return 0;
+    }
+    
+    printf("TEST SUCCESSFUL: Everything is done.\n");
+    return 1;
 }
 
 
@@ -625,8 +676,10 @@ int main()
     
     testAlbumFunctions(AL_head, SL_head);
     
+    // IMPORTANT: Cleanup of all memory allocated during execution
+    // freeAlbumLibrary(AL_head);
+    // freeSongLibrary(SL_head); // Assuming freeSongLibrary is defined elsewhere
+    
     if (debug) printf("Ending file because everything obviously went right the first time :)");
-    // NOTE: Memory cleanup (freeing AL_head and SL_head) is omitted here for simplicity 
-    // but should be done in production code.
     return 0;
 }
