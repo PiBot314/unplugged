@@ -168,16 +168,16 @@ int main(){
                 }
             } else if (playlist_songs > 0 && PL_current != dummy) {
                  // Play currently selected song
-                 printf("Resuming playback: %s by %s\n", PL_current->song->name, PL_current->song->artist);
+                printf("Resuming playback: %s by %s\n", PL_current->song->name, PL_current->song->artist);
                  // Re-call playSong to get the output from the function
-                 playSong(dummy, PL_current->song->suid);
+                playSong(dummy, PL_current->song->suid);
 
             } else if (playlist_songs > 0) {
                  // Start playback from the beginning if currently on dummy head
-                 PL_current = dummy->next;
-                 printf("Starting playback: %s by %s\n", PL_current->song->name, PL_current->song->artist);
+                PL_current = dummy->next;
+                printf("Starting playback: %s by %s\n", PL_current->song->name, PL_current->song->artist);
                  // Re-call playSong to get the output from the function
-                 playSong(dummy, PL_current->song->suid);
+                playSong(dummy, PL_current->song->suid);
             } else {
                  printf("Playlist is empty. Cannot play.\n");
             }
@@ -189,13 +189,15 @@ int main(){
             } else {
                 printf("Cannot play next, starting playback first (Cmd 9).\n");
             }
+            printf("In 10?");
         }
         else if(cmd == 11){
             if (PL_current != dummy) {
                 PL_current = playNext_Prev(PL_current, -1);
             } else {
-                 printf("Cannot play previous, starting playback first (Cmd 9).\n");
+                 printf("Cannot play previous, start playback first (Cmd 9).\n");
             }
+            printf("in 11");
         }
         else if(cmd == 12){
             printf("Enter Song ID (SUID) to add to Playlist: ");

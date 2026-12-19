@@ -166,31 +166,36 @@ PL_Node* playSong(PL_Node* dummy, int suid){
 }
 
 PL_Node* playNext_Prev(PL_Node* curr, int is_next){
+    printf("In the fn: is next = %d\n", is_next);
     if (curr == NULL) {
         if (debug) printf("Cannot move. Current song is nothing.\n");
+        printf("Curr is null for some reason");
         return NULL;
     }
     
     PL_Node* dummy = curr->next->pos == 1 ? curr->next : curr->prev->pos == -1 ? curr->prev : NULL;
-    if (dummy == NULL) {
-        if (debug) printf("Something's wrong with the list structure.\n");
-        return curr;
-    }
+    // if (dummy == NULL) {
+    //     printf("Dummy is null\n");
+    //     if (debug) printf("Something's wrong with the list structure.\n");
+    //     return curr;
+    // }
     
     if (is_next == 1) { // Play next
+        printf("Playing Next:\n");
         PL_Node* next_song = curr->next;
         if (next_song == dummy) {
             next_song = next_song->next; // Loop back to the first real song
         }
-        printf("Playing next: %s by %s\n", next_song->song->name, next_song->song->artist);
+        printf("%s by %s\n", next_song->song->name, next_song->song->artist);
         return next_song;
     } 
     else if (is_next == -1) { // Play previous
+        printf("Playing previous:\n");
         PL_Node* prev_song = curr->prev;
         if (prev_song == dummy) {
             prev_song = prev_song->prev; // Loop back to the last real song
         }
-        printf("Playing previous: %s by %s\n", prev_song->song->name, prev_song->song->artist);
+        printf("%s by %s\n", prev_song->song->name, prev_song->song->artist);
         return prev_song;
     } 
     else {
